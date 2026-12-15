@@ -16,7 +16,7 @@
     "test:e2e:free": "VITE_PHOTO_BACKEND=firestore vite build --mode emulator --outDir dist-emu && PHOTO_BACKEND=firestore npm run test:e2e"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   },
   "dependencies": {
     "firebase": "^11.10.0"
