@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PlantCheck ตรวจโรงงาน</title>
+<meta name="description" content="ระบบตรวจความเรียบร้อยภายในโรงงาน บันทึก Checklist ผลตรวจ และปัญหาที่พบ บน Firebase">
+<meta name="theme-color" content="#4f97e6">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="mode" id="mode" role="group" aria-label="รูปแบบหน้าจอตัวอย่าง"><button data-act="pv" data-arg="0">โทรศัพท์</button><button data-act="pv" data-arg="1">กางจอคู่ (Fold / Duo)</button></div>
+<div class="phone" id="phone">
+  <div class="sbar" id="sbar"><span id="clock">9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="22" height="11" rx="3.5" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="7" rx="2" fill="currentColor" stroke="none"/><path d="M24.5 4v4" stroke-width="1.5" opacity=".5"/></svg></i></div>
+  <div class="panes">
+   <div class="pane L"><div class="screen" id="screen"><div class="login"><div class="hero"><h1>PlantCheck</h1></div></div></div><nav id="nav" aria-label="เมนูหลัก"></nav></div>
+   <div class="hinge" aria-hidden="true"></div>
+   <div class="pane R"><div class="screen" id="screen2"></div></div>
+  </div>
+  <div class="sheet" id="sheet"><div class="bd" data-act="close"></div><div class="pn" id="pn"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

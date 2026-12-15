@@ -1,0 +1,36 @@
+# dependencies & builds
+node_modules/
+dist/
+dist-emu/
+.vercel/
+
+# secrets – never commit
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+service-account*.json
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
+credentials.json
+
+# firebase
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+*-debug.log
+
+# test output
+test-results/
+tests/screenshots/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+npm-debug.log*

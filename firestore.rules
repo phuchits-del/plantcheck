@@ -1,0 +1,92 @@
+rules_version = '2';
+// PlantCheck – Cloud Firestore Security Rules
+// Roles live in users/{uid}.role: 'inspector' (default for every new account) or 'supervisor'.
+//  - Everyone signed in with a profile can read areas, inspections and issues (needed for the shared dashboard).
+//  - Inspectors can create inspections/issues only in their own name; nobody can edit a submitted inspection.
+//  - Only supervisors can manage areas/checklists, close issues, change roles and delete records.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function profile() { return get(profilePath()).data; }
+    function active() { return hasProfile() && profile().get('active', true) == true; }
+    function isSupervisor() { return active() && profile().role == 'supervisor'; }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'empId', 'dept', 'email', 'role', 'createdAt'])
+        && request.resource.data.role == 'inspector'
+        && str(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+        && str(request.resource.data.empId, 30) && str(request.resource.data.dept, 80)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update: if
+        (request.auth.uid == uid && changed().hasOnly(['name', 'empId', 'dept', 'avatar'])
+          && str(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+          && str(request.resource.data.empId, 30) && str(request.resource.data.dept, 80)
+          && (!('avatar' in request.resource.data) || str(request.resource.data.avatar, 200000)))
+        || (isSupervisor() && request.auth.uid != uid && changed().hasOnly(['role', 'active'])
+          && request.resource.data.role in ['inspector', 'supervisor']
+          && request.resource.data.get('active', true) is bool);
+      allow delete: if false;
+    }
+
+    match /areas/{areaId} {
+      allow read: if signedIn();
+      allow write: if isSupervisor();
+    }
+
+    match /inspections/{id} {
+      allow read: if active();
+      allow create: if active()
+        && request.resource.data.inspectorUid == request.auth.uid
+        && request.resource.data.inspectorName == profile().name
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/areas/$(request.resource.data.areaId))
+        && request.resource.data.pass is int && request.resource.data.fail is int && request.resource.data.na is int
+        && request.resource.data.pass + request.resource.data.fail + request.resource.data.na == request.resource.data.total
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100
+        && request.resource.data.fails is list && request.resource.data.fails.size() == request.resource.data.fail;
+      allow update: if false;
+      allow delete: if isSupervisor();
+    }
+
+    match /issues/{id} {
+      allow read: if active();
+      allow create: if active()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId))
+        && getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.inspectorUid == request.auth.uid;
+      allow update: if isSupervisor()
+        && changed().hasOnly(['status', 'resolvedBy', 'resolvedByName', 'resolvedAt', 'resolution'])
+        && request.resource.data.status == 'resolved'
+        && request.resource.data.resolvedBy == request.auth.uid
+        && request.resource.data.resolvedAt == request.time
+        && str(request.resource.data.resolution, 500);
+      allow delete: if isSupervisor();
+    }
+
+    // Unsubmitted checklist drafts – private to each user, synced across that user's devices
+    match /drafts/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Compressed photos, used only when VITE_PHOTO_BACKEND=firestore (free Spark plan, no Cloud Storage)
+    match /photos/{id} {
+      allow read: if active();
+      allow create: if active()
+        && request.resource.data.keys().hasOnly(['owner', 'data', 'createdAt'])
+        && request.resource.data.owner == request.auth.uid
+        && str(request.resource.data.data, 900000)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSupervisor() || (signedIn() && resource.data.owner == request.auth.uid);
+    }
+  }
+}

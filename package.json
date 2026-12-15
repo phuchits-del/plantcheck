@@ -1,0 +1,29 @@
+{
+  "name": "plantcheck",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PlantCheck – mobile web app for factory housekeeping & safety inspections (Firebase + Vercel)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "emulators": "env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS firebase emulators:start --project demo-plantcheck",
+    "test:rules": "env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS firebase emulators:exec --only firestore,storage --project demo-plantcheck \"node --test tests/rules.test.mjs\"",
+    "test:e2e": "env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS firebase emulators:exec --only auth,firestore,storage --project demo-plantcheck \"node tests/e2e.mjs\"",
+    "test": "npm run build:emu && npm run test:rules && npm run test:e2e",
+    "build:emu": "vite build --mode emulator --outDir dist-emu",
+    "test:e2e:free": "VITE_PHOTO_BACKEND=firestore vite build --mode emulator --outDir dist-emu && PHOTO_BACKEND=firestore npm run test:e2e"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "firebase": "^11.10.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase-tools": "^13.35.1",
+    "vite": "^6.4.6"
+  }
+}
